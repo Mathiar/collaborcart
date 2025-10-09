@@ -2,7 +2,7 @@
 ## Author: Justin Rybacki
 ### Date: 10/8/2025
 
-*Description: Home work assignment for week 1 of Fall 2025, creating a shopping list sharing app.*
+*Description: Homework assignment for week 1 of Fall 2025, creating a shopping list sharing app.*
 
 # Dependancies:
 - [ ] Node.js (use npm init, then npm node.js)
