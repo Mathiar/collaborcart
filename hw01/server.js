@@ -15,8 +15,10 @@ const PORT = 3000;
 //define routing
 //homepage
 app.get("/", (req, res) =>{
-    res.send("<h1>CollaborCart</h1>" +
-        "The current date and time is:" //add users system date and time
+    const now = new Date().toLocaleString(); //to get users date and time
+    res.send(`
+        <h1>CollaborCart</h1>
+        <p>The current date and time is: ${now} </p>` //display user current date & time
     );
 })
 
@@ -25,7 +27,8 @@ app.get("/", (req, res) =>{
 app.get("/about", (req, res) => {
     res.send("<h1>About CollaborCart</h1>" +
         "<p>CollaborCart is an app that helps you share your shopping list!</p>" +
-        "<p>Justin Rybacki</p><p>Fall 2025</p>");
+        "<p>Justin Rybacki</p>" + 
+        "<p>Fall 2025</p>");
 })
 
 //star the server
