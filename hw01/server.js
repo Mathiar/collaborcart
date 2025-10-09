@@ -1,0 +1,34 @@
+/** server.js
+ * Date: 10/2/2025
+ * Author: Justin Rybacki
+ * 
+ * Description: Server file, for node.js shopping app "Collabor Cart".
+ */
+
+//import all frameworks and resources
+const express = require ('express');
+const app = express();
+
+//identify port listening
+const PORT = 3000;
+
+//define routing
+//homepage
+app.get("/", (req, res) =>{
+    res.send("<h1>CollaborCart</h1>" +
+        "The current date and time is:" //add users system date and time
+    );
+})
+
+//about
+//http://localhost:3000/about
+app.get("/about", (req, res) => {
+    res.send("<h1>About CollaborCart</h1>" +
+        "<p>CollaborCart is an app that helps you share your shopping list!</p>" +
+        "<p>Justin Rybacki</p><p>Fall 2025</p>");
+})
+
+//star the server
+app.listen(PORT, () => {
+    console.log("You are connected to the CollaborCart server successfully!");
+})

@@ -1,0 +1,24 @@
+{
+  "name": "hw01",
+  "version": "1.0.0",
+  "description": "CollaborCart shopping app",
+  "homepage": "https://github.com/Mathiar/collaborcart#readme",
+  "bugs": {
+    "url": "https://github.com/Mathiar/collaborcart/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mathiar/collaborcart.git"
+  },
+  "license": "ISC",
+  "author": "Justin Rybacki",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
