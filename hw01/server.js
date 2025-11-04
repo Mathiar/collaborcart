@@ -10,6 +10,7 @@
 //import all frameworks and resources
 const express = require('express');
 const app     = express();
+const logger  = require('./middleware/logger');
 
 //identify port listening
 const PORT = 3000;
@@ -19,6 +20,7 @@ const listRouter = require('./routes/lists');
 
 // JSON for POST /list route
 app.use(express.json());
+app.use(logger);
 
 //home page
 app.get("/", (req, res) =>{
@@ -41,7 +43,16 @@ app.get("/about", (req, res) => {
 // mount the list router at the /list base path
 app.use('/list', listRouter);
 
+//error handling
+app.use((err, req, res, next) => {
+    console.error(`[ERROR] ${err.message}`);
+    const status = err.status || 500;
+    res.status(status).json({
+        error: err.message,
+    });
+});
+
 //start the server
 app.listen(PORT, () => {
     console.log("You are connected to the CollaborCart server successfully!");
-})
+});

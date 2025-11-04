@@ -11,12 +11,30 @@
 # Instructions:
 - Run the server.js (using command: node server.js)
 - You should get this message if the server is running
-- "You are connected to the CollaborCart server successfully!"
+  "You are connected to the CollaborCart server successfully!"
 - View an inventory list of shopping data
 - Search for items based on categories
 - Add new inventory items with POST command (see notes on testing)
 
-# Notes on testing
+# Test
+## Functional
+- GET  /list                     → returns all 7 items
+- GET  /list/3                   → returns the “sliced turkey” object
+- GET  /list/search?section=deli → returns items 3 & 4
+- GET  /list/search?coupon=true → returns items 1,5,6
+- POST /list  (valid body)       → 201 + new item, itemList length increments
+- POST /list  (missing itemName) → 400 + JSON error message
+- GET  /nonexistent               → 404 (handled by router)
+- GET  /randompath                → 404 (handled by central error handler)
+
+# Middleware Order
+1. **express.json()** – parses JSON bodies.
+2. **logger** – writes a JSON line to `logs/request.log`.
+3. **router‑level middleware** (`sanitize`, `validate`) – runs only on the POST /list route.
+4. **Route handler** – performs the business logic.
+5. **central error handler** – catches any `next(err)` or uncaught exceptions.
+
+# Notes on testing POST
 - The assignment’s sample POST request uses the property name listItem. The actual API expects itemName. The POST works only when the JSON payload contains itemName. Example of wokring fetch POST below:
 
 fetch('http://localhost:3000/list', {

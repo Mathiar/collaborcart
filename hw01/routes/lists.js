@@ -10,7 +10,11 @@ const express = require('express');
 const router = express.Router();
 
 // data array from data.js
-const { itemList } = require('../data');
+const { itemList } = require('../data/data.js');
+
+// middleware for sanitatio and validation
+const sanitize = require('../middleware/sanitize');
+const validate = require('../middleware/validate')
 
 // GET /list – return JSON items
 router.get('/', (req, res) => {
@@ -59,27 +63,31 @@ router.get('/:id', (req, res) => {
 // POST /list – adding new item
 //   Required fields: itemName, section
 //   Optional: coupon (default false)
-router.post('/', (req, res) => {
-	const { itemName, section, coupon } = req.body;
+router.post(
+	'/', 		//path
+	sanitize,	//sanitize user data
+	validate, 	//validate user data
+	(req, res) => {
+		const { itemName, section, coupon } = req.body;
 
-	// required feild validation / error response
-	if (!itemName || !section) {
-		return res
-			.status(400)
-			.send('One or more fields are missing; please specify both an item name and section.');
-	}
+		// required feild validation / error response
+		if (!itemName || !section) {
+			return res
+				.status(400)
+				.send('One or more fields are missing; please specify both an item name and section.');
+		}
 
-	// build new object
-	const newItem = {
-		id: itemList.length + 1,
-		itemName,
-		section,
-		coupon: typeof coupon === 'boolean' ? coupon : false
-	};
+		// build new object
+		const newItem = {
+			id: itemList.length + 1,
+			itemName,
+			section,
+			coupon: typeof coupon === 'boolean' ? coupon : false
+		};
 
-	// built object added to itemList in data.js 
-	itemList.push(newItem);
-	res.status(201).json(newItem); // I think this is the most appropriate response code?
+		// built object added to itemList in data.js 
+		itemList.push(newItem);
+		res.status(201).json(newItem); // I think this is the most appropriate response code?
 });
 
 module.exports = router;
