@@ -27,13 +27,6 @@
 - GET  /nonexistent               → 404 (handled by router)
 - GET  /randompath                → 404 (handled by central error handler)
 
-# Middleware Order
-1. **express.json()** – parses JSON bodies.
-2. **logger** – writes a JSON line to `logs/request.log`.
-3. **router‑level middleware** (`sanitize`, `validate`) – runs only on the POST /list route.
-4. **Route handler** – performs the business logic.
-5. **central error handler** – catches any `next(err)` or uncaught exceptions.
-
 # Notes on testing POST
 - The assignment’s sample POST request uses the property name listItem. The actual API expects itemName. The POST works only when the JSON payload contains itemName. Example of wokring fetch POST below:
 
@@ -49,6 +42,13 @@ fetch('http://localhost:3000/list', {
   .then(res => res.json())
   .then(data => console.log(data))
   .catch(err => console.error(err));
+
+# Middleware Order
+1. **express.json()** – parses JSON bodies.
+2. **logger** – writes a JSON line to `logs/request.log`.
+3. **router‑level middleware** (`sanitize`, `validate`) – runs only on the POST /list route.
+4. **Route handler** – performs the business logic.
+5. **central error handler** – catches any `next(err)` or uncaught exceptions.
 
 # Valid routes: 
 + http://localhost:3000/
