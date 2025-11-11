@@ -1,0 +1,31 @@
+<%# list.ejs
+
+ Date:    11/9/2025
+ Author:  Justin Rybacki
+
+Description: List template to display all items for shopping cart app.
+
+%>
+
+<%- include('partials/header') %>
+
+<h2 class="list-title">Shopping List</h2>
+
+<main class="list-container">
+  
+    <% /* Loop over the array of items */ %>
+    <% itemList.forEach(function(item) { %>
+        <section class="card <%= item.section %>">
+            <h3 class="item-name"><%= item.itemName %></h3>
+            <p><strong>Section:</strong> <%= item.section %></p>
+            <% if (item.coupon) { %>
+                <p class="coupon"><span class="icon">&#9988;</span> clip coupon</p>
+            <% } %>
+            <p>
+                <a href="/list/<%= item.id %>" class="item-button">Item details</a>
+            </p>
+        </section>
+    <% }); %>
+</main>
+
+<%- include('partials/footer') %>

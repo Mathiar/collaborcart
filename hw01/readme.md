@@ -43,6 +43,24 @@ fetch('http://localhost:3000/list', {
   .then(data => console.log(data))
   .catch(err => console.error(err));
 
+# Templated Pages Testing
+
+**Home page** – `http://localhost:3000/home`  
+   - Header logo links back to `/home`.  
+   - Footer shows the current year and a working GitHub link.
+   - Styling from /public/styles/styles.css
+
+**Full list** – `http://localhost:3000/list/`  
+   - All items from `data/data.js` appear.  
+   - Cards are coloured by `section` (produce / deli / frozen).  
+   - Items with `coupon:true` display a scissors icon and the text “clip coupon”.
+   - Styling from /public/styles/styles.css
+
+**Single item** – `http://localhost:3000/list/<id>` (e.g., `/list/1`)  
+   - Shows ID, name, section, and coupon status.  
+   - Button that returns to `/list/`.
+   - Styling from /public/styles/styles.css
+
 # Middleware Order
 1. **express.json()** – parses JSON bodies.
 2. **logger** – writes a JSON line to `logs/request.log`.
