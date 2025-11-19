@@ -1,8 +1,16 @@
 # Project: CS233W Homework 1,2 "CollaborCart"
 ## Author: Justin Rybacki
-### Date: 10/25/2025
+### Date: 11/19/2025
 
-*Description: Homework assignment for week 1 & 2 of Fall 2025, creating a shopping list sharing app.*
+# Project Description
+*CollaborCart is a small full-stack web app that lets users share a shopping list.*
+*It demonstrates:*
+- Express routing & middleware
+- EJS templating for dynamic HTML pages
+- express-validator for server side validation
+- sanitize-html for input sanitzation
+- Clear separation of data/, routs/, middleware/, views/, public/
+- Form input for data creating and deleting
 
 # Dependancies:
 - [ ] Node.js (use npm init, then npm node.js)
@@ -18,14 +26,19 @@
 
 # Test
 ## Functional
-- GET  /list                     → returns all 7 items
-- GET  /list/3                   → returns the “sliced turkey” object
-- GET  /list/search?section=deli → returns items 3 & 4
-- GET  /list/search?coupon=true → returns items 1,5,6
+- GET  /home                     → returns template view of web app name & description
+- GET  /list                     → returns all product items (7 default)
+- GET  /list/3                   → returns a single item template view, such as the “sliced turkey” object
+- GET  /list/search?section=deli → returns JSON items 3 & 4
+- GET  /list/search?coupon=true  → returns JSON items 1,5,6
 - POST /list  (valid body)       → 201 + new item, itemList length increments
 - POST /list  (missing itemName) → 400 + JSON error message
-- GET  /nonexistent               → 404 (handled by router)
-- GET  /randompath                → 404 (handled by central error handler)
+- GET  /list/add                 → returns template view form to add new products
+- GET  /list/delete              → returns HTML view of web app to delete existing products
+- GET  /errors                   → on page template view displaying errors adding or deleting products
+- GET  /nonexistent              → 404 (handled by router)
+- GET  /randompath               → 404 (handled by central error handler)
+
 
 # Notes on testing POST
 - The assignment’s sample POST request uses the property name listItem. The actual API expects itemName. The POST works only when the JSON payload contains itemName. Example of wokring fetch POST below:
@@ -61,6 +74,18 @@ fetch('http://localhost:3000/list', {
    - Button that returns to `/list/`.
    - Styling from /public/styles/styles.css
 
+   **Add item** – `http://localhost:3000/list/add`
+   - Form to add items
+   - Requires name, and section
+   - Coupon boolean optional
+   - Errors view if data submission is invalid
+
+   **Add item** – `http://localhost:3000/list/delete`
+   - Form to delete items
+   - Radio list of all existing items
+   - Can only select one item for deletion at a time
+   - Errors view if data submission is invalid
+
 # Middleware Order
 1. **express.json()** – parses JSON bodies.
 2. **logger** – writes a JSON line to `logs/request.log`.
@@ -69,8 +94,9 @@ fetch('http://localhost:3000/list', {
 5. **central error handler** – catches any `next(err)` or uncaught exceptions.
 
 # Valid routes: 
-+ http://localhost:3000/
-+ http://localhost:3000/about/
++ http://localhost:3000/home/
 + http://localhost:3000/lists/
 + http://localhost:3000/lists/[item ID]
++ http://localhost:3000/lists/add
++ http://localhost:3000/lists/delete
 + http://localhost:3000/lists/search/?section=[category name]

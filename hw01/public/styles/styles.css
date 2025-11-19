@@ -31,6 +31,79 @@ header a img {
     color: #fcd713;
 }
 
+/* navigation */
+nav {
+  width: 60%;
+  margin: 0 auto;
+  border-radius: 15px;
+  background: #042907;
+  padding-top: 1px;
+  box-shadow: 0px 5px 0px #fcd713;
+}
+
+/* By Dominik Biedebach @domobch */
+nav ul {
+  list-style: none;
+  text-align: center;
+}
+nav ul li {
+  display: inline-block;
+}
+nav ul li a {
+  display: block;
+  padding: 15px;
+  text-decoration: none;
+  color: #fff;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 0 10px;
+}
+nav ul li a,
+nav ul li a:after,
+nav ul li a:before {
+  transition: all .5s;
+}
+nav ul li a:hover {
+  color: #555;
+}
+
+/* Blend Animation From: https://freefrontend.com/css-horizontal-menus/ */
+nav.blend ul li a {
+  position: relative;
+  border-radius: 5px;
+  overflow: hidden;
+  z-index: 1;
+}
+nav.blend ul li a:hover {
+  color: #000;
+}
+nav.blend ul li a:before,
+nav.blend ul li a:after {
+  position: absolute;
+  width: 0px;
+  height: 100%;
+  top: 0;
+  bottom: 0;
+  background: #fcd713;
+  transition: all .5s;
+  margin: auto;
+  content: '.';
+  color: transparent;
+  z-index: -1;
+  opacity: 0.75;
+}
+nav.blend ul li a:before {
+  left: 0;
+}
+nav.blend ul li a:after {
+  right: 0;
+}
+
+nav.blend ul li a:hover:after,
+nav.blend ul li a:hover:before {
+  width: 100%;
+}
+
 /* home page section */
 section {
     justify-content: center;
@@ -41,6 +114,12 @@ section {
 /* main */
 main {
     background-color: #edfdf0;
+}
+
+h2 {
+        display: grid;
+    justify-content: center;
+    font-size: 200%;
 }
 
 .list-title {
@@ -118,6 +197,46 @@ background-color: #04AA6D;
     padding: 1rem;
     justify-content: center;
     display: grid;
+}
+
+/* form layout + styling */
+.shopping-form {
+  max-width: 500px;
+  margin: 2rem auto;
+  padding: 1rem;
+  background: #fff;
+  border: 6px double #333;
+  border-radius: 8px;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.shopping-form label {
+  font-weight: bold;
+}
+
+.shopping-form input[type="text"],
+.shopping-form select {
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.shopping-form input[type="checkbox"] {
+  margin-right: 0.4rem;
+}
+
+/* errors layout + styling */
+.error-messages {
+  background: #ffe0e0;
+  border: 1px solid #d32f2f;
+  padding: 0.75rem;
+  border-radius: 4px;
+}
+.error-messages ul {
+  margin: 0;
+  padding-left: 1.2rem;
 }
 
 /* footer */

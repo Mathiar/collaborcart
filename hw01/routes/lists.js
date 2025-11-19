@@ -9,16 +9,26 @@
 const express = require('express');
 const router = express.Router();
 
+// data validator
+const { body, validationResult } = require('express-validator');
+
 // data array from data.js
 const { itemList } = require('../data/data.js');
 
 // middleware for sanitatio and validation
 const sanitize = require('../middleware/sanitize');
-const validate = require('../middleware/validate')
+const validate = require('../middleware/validate');
+
+// footer GitHub URL
+const GITHUB_URL = 'https://github.com/Mathiar/';
 
 // GET /list – return JSON items
 router.get('/', (req, res) => {
-	res.json(itemList);
+  res.render('list', {
+    pageTitle: 'CollaborCart – Full List',
+    itemList,
+    githubUrl: GITHUB_URL
+  });
 });
 
 // GET /list/search – using query filter string
@@ -48,6 +58,112 @@ router.get('/search', (req, res) => {
 	res.json(results);
 });
 
+// POST /list/add – adding new item [updated to support form input]
+//   Required fields: itemName, section
+//   Optional: coupon (default false)
+router.get('/add', (req, res) => {
+  res.render('addItem', {
+    pageTitle: 'Add New Item',
+    errors: [],
+    oldInput: {},
+    githubUrl: GITHUB_URL
+  });
+});
+
+router.post(
+  '/add',
+  sanitize,
+  [
+    body('itemName')
+      .trim()
+      .notEmpty()
+      .withMessage('Please enter an item name.')
+      .isLength({ max: 50 })
+      .withMessage('Item name must be less than 50 characters.'),
+
+    body('section')
+      .trim()
+      .notEmpty()
+      .withMessage('Section is required.')
+      .isIn(['produce', 'deli', 'frozen'])
+      .withMessage('Section must be one of: produce, deli, frozen.'),
+
+    body('coupon')
+      .optional()
+      .equals('true')
+      .withMessage('Coupon must be true when checked.')
+  ],
+  (req, res) => {
+    const errors = validationResult(req);
+if (!errors.isEmpty()) {
+  return res.status(400).render('errors', {
+    pageTitle: 'Error – Add Item',
+    errorArray: errors.array(),
+    urlPath: '/list/add',
+    githubUrl: GITHUB_URL
+  });
+}
+    const { itemName, section, coupon } = req.body;
+    const newItem = {
+      id: itemList.length + 1,
+      itemName,
+      section,
+      coupon: coupon === 'true'
+    };
+    itemList.push(newItem);
+    res.redirect('/list');
+  }
+);
+
+// POST /list/delete – deleting items
+router.get('/delete', (req, res) => {
+  res.render('deleteItem', {
+    pageTitle: 'Delete Item',
+    itemList,
+    errors: [],
+    githubUrl: GITHUB_URL
+  });
+});
+
+router.post(
+  '/delete',
+  sanitize,
+  [
+    body('itemId')
+      .notEmpty()
+      .withMessage('Please select an item to delete.')
+      .isInt({ min: 1 })
+      .withMessage('No Item ID was found.')
+  ],
+  (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).render('errors', {
+    pageTitle: 'Error – Add Item',
+    errorArray: errors.array(),
+    urlPath: '/list/delete',
+    githubUrl: GITHUB_URL
+      });
+    }
+
+    const idToRemove = parseInt(req.body.itemId, 10);
+    const index = itemList.findIndex(i => i.id === idToRemove);
+    if (index === -1) {
+      // should not happen because of validation, but just in case?
+      return res.status(404).render('errors', {
+        errorArray: [{ msg: 'Item not found.' }],
+        urlPath: '/list/delete',
+        githubUrl: GITHUB_URL
+      });
+    }
+
+    // remove the item from the in‑memory array
+    itemList.splice(index, 1);
+	// send user to the list page for their review
+    res.redirect('/list');
+  }
+);
+
 // GET /list/:id – return single item or 404
 router.get('/:id', (req, res) => {
 	const id = parseInt(req.params.id, 10);
@@ -55,39 +171,14 @@ router.get('/:id', (req, res) => {
 
 	if (!item) {
 		// error message
+    // (this feels so ugly now, but my brain is too fried to update it to match and we don't really use it with the nav now)
 		return res.status(404).send('We were unable to find the item you are looking for. Please try a different item.');
 	}
-	res.json(item);
-});
-
-// POST /list – adding new item
-//   Required fields: itemName, section
-//   Optional: coupon (default false)
-router.post(
-	'/', 		//path
-	sanitize,	//sanitize user data
-	validate, 	//validate user data
-	(req, res) => {
-		const { itemName, section, coupon } = req.body;
-
-		// required feild validation / error response
-		if (!itemName || !section) {
-			return res
-				.status(400)
-				.send('One or more fields are missing; please specify both an item name and section.');
-		}
-
-		// build new object
-		const newItem = {
-			id: itemList.length + 1,
-			itemName,
-			section,
-			coupon: typeof coupon === 'boolean' ? coupon : false
-		};
-
-		// built object added to itemList in data.js 
-		itemList.push(newItem);
-		res.status(201).json(newItem); // I think this is the most appropriate response code?
+	  res.render('item', {
+    pageTitle: `Item #${item.id}`,
+    item,
+    githubUrl: GITHUB_URL
+  });
 });
 
 module.exports = router;

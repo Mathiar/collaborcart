@@ -1,0 +1,47 @@
+<%# addItem.ejs
+
+ Date:    11/18/2025
+ Author:  Justin Rybacki
+
+Description: Page view to delet items from the product list.
+
+%>
+
+<%- include('partials/header') %>
+<section>
+<h2>Delete an Item</h2>
+
+<!-- user gets an error back from the delete form -->
+
+<% if (errors && errors.length) { %>
+  <section class="error-messages">
+    <ul>
+      <% errors.forEach(e => { %>
+        <li><%= e.msg %></li>
+      <% }) %>
+    </ul>
+<% } %>
+
+<!-- user selects existing item to delete -->
+
+<form action="/list/delete" method="POST" class="shopping-form">
+
+  <fieldset>
+    <legend>Select the item you want to remove</legend>
+    <% itemList.forEach(item => { %>
+      <label>
+        <input type="radio"
+               name="itemId"
+               value="<%= item.id %>">
+        <%= item.itemName %> (ID <%= item.id %>)
+      </label><br>
+    <% }) %>
+  </fieldset>
+
+  <button type="submit" class="item-button">Delete Selected</button>
+</form>
+
+<p><a href="/list" class="item-button">Go back to product list</a></p>
+</section>
+
+<%- include('partials/footer') %>

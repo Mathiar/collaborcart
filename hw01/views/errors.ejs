@@ -1,0 +1,28 @@
+<%# addItem.ejs
+
+ Date:    11/18/2025
+ Author:  Justin Rybacki
+
+Description: Prints errors related to the product list.
+
+%>
+
+<%- include('partials/header') %>
+
+  <section class="error-messages">
+<h2>Please correct the errors below:</h2>
+
+<% if (errorArray && errorArray.length) { %>
+
+    <ul>
+      <% errorArray.forEach(err => { %>
+        <li><%= err.msg || err %></li>
+      <% }) %>
+   </ul>
+  <% } %>
+
+<p><a href="<%= urlPath %>" class="item-button">Return to the previous page</a></p>
+
+</section>
+
+<%- include('partials/footer') %>

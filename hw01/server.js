@@ -16,10 +16,13 @@ const logger  = require('./middleware/logger');
 //identify port listening
 const PORT = 3000;
 
-// setup public path
-app.use(express.static(path.join(__dirname,'public')));
+// middleware
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(logger);
 
-// setup views path
+// setup views engine and path
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -28,9 +31,11 @@ const { itemList } = require('./data/data.js');
 
 // load the router /list endpoints
 const listRouter = require('./routes/lists');
+app.use('/list', listRouter);
 
-// JSON for POST /list route
+// JSON for POST /list route + urlencoding
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(logger);
 
 //home page
@@ -60,25 +65,6 @@ app.get('/list/', (req ,res) => {
      pageTitle: 'CollaborCart - Full List',
      itemList,
      githubUrl: 'https://github.com/Mathiar/'
-    });
-});
-
-// single item page
-// http://localhost:3000/list/<Item ID>
-app.get('/list/:id', (req, res, next) => {
-    const id =  parseInt(req.params.id, 10);
-    const item = itemList.find(i => i.id === id);
-
-    if (!item) {
-        const err = new Error('Unable to find item');
-        err.status = 404;
-        return next(err);
-    }
-
-    res.render('item', {
-        pageTitle: `Item #${item.id}`,
-        item, 
-        githubUrl: 'https://github.com/Mathiar/'
     });
 });
 

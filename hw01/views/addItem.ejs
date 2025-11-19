@@ -1,0 +1,66 @@
+<%# addItem.ejs
+
+ Date:    11/18/2025
+ Author:  Justin Rybacki
+
+Description: Input form to add items to the product list.
+
+%>
+
+<%- include('partials/header') %>
+
+<section>
+<h2>Add New Item</h2>
+
+<!-- user gets an error back from the add item form -->
+
+<% if (errors && errors.length) { %>
+  <section class="error-messages">
+    <ul>
+      <% errors.forEach(e => { %>
+        <li><%= e.msg %></li>
+      <% }) %>
+    </ul>
+<% } %>
+
+<form action="/list/add" method="POST" class="shopping-form">
+
+  <!-- input item name -->
+  <label for="itemName">Item name *</label>
+  <input type="text"
+         id="itemName"
+         name="itemName"
+         value="<%= oldInput.itemName || '' %>"
+         placeholder="e.g., ice cream">
+
+  <!-- user chooses from existing sections (no supporting adding new sections for this iteration) -->
+  <label for="section">Section *</label>
+  <select id="section" name="section">
+    <option value="">-- Choose a section --</option>
+    <option value="produce"
+      <%= oldInput.section === 'produce' ? 'selected' : '' %>>Produce</option>
+    <option value="deli"
+      <%= oldInput.section === 'deli' ? 'selected' : '' %>>Deli</option>
+    <option value="frozen"
+      <%= oldInput.section === 'frozen' ? 'selected' : '' %>>Frozen</option>
+  </select>
+
+  <!-- coupon (boolean + checkbox) -->
+
+  <label for="coupon">
+    <input type="checkbox"
+           id="coupon"
+           name="coupon"
+           value="true"
+           <%= oldInput.coupon ? 'checked' : '' %>>
+    Coupon available
+  </label>
+
+  <button type="submit" class="item-button">Add Item</button>
+</form>
+
+<p><a href="/list" class="item-button">Go back to product list</a></p>
+
+</section>
+
+<%- include('partials/footer') %>
