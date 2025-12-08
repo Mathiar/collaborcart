@@ -13,6 +13,9 @@ const app     = express();
 const path    = require('path');
 const logger  = require('./middleware/logger');
 
+//connect to the database
+require('./config/db');
+
 //identify port listening
 const PORT = 3000;
 
@@ -27,7 +30,11 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // data for item list and single item
-const { itemList } = require('./data/data.js');
+// deprecated, switching to MongoDB
+// const { itemList } = require('./data/data.js');
+
+//data import for product items using MongoDB
+const Items = require('./models/items');
 
 // load the router /list endpoints
 const listRouter = require('./routes/lists');
@@ -57,7 +64,8 @@ app.get("/about", (req, res) => {
     );
 });
 
-// full list item page
+// full list item page 
+// (is this reduntant now? Has this been reduntant the entire time? I've confused myself...)
 // http://localhost:3000/list
 app.get('/list/', (req ,res) => {
     res.render('list', 

@@ -19,46 +19,58 @@ const { itemList } = require('../data/data.js');
 const sanitize = require('../middleware/sanitize');
 const validate = require('../middleware/validate');
 
+// MongoDB model (product data from database)
+const Item = require('../models/items.js');
+
 // footer GitHub URL
 const GITHUB_URL = 'https://github.com/Mathiar/';
 
-// GET /list – return JSON items
-router.get('/', (req, res) => {
-  res.render('list', {
-    pageTitle: 'CollaborCart – Full List',
-    itemList,
-    githubUrl: GITHUB_URL
-  });
+// GET /list – return items from MongoDB
+router.get('/', async (req, res) => {
+  try {
+    const items = await Item.find({});
+    const itemList = items.map(i => ({
+      id: i._id.toString(),
+      itemName: i.itemName,
+      section: i.section,
+      coupon: i.coupon
+    }));
+    res.render('list', {
+      pageTitle: 'CollaborCart – Full List',
+      itemList,
+      githubUrl: GITHUB_URL
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Database error: unable to product items');
+  }
 });
 
-// GET /list/search – using query filter string
+// GET /list/search – now using MongoDB retrieval
 //   ?section=...   (produce, deli, frozen, etc.)
 //   ?coupon=true   (optional, boolean)
-router.get('/search', (req, res) => {
-	const { section, coupon } = req.query;
+router.get('/search', async (req, res) => {
+  try {
+    const { section, coupon } = req.query;
+    if (!section && typeof coupon === 'undefined') {
+      return res.status(400).send('Your request was not specific enough. Please provide a section or coupon to query.');
+    }
 
-	// missing query parameters or bad request error / response
-	if (!section && typeof coupon === 'undefined') {
-		return res
-			.status(400)
-			.send('Your request was not specific enough. Please provide a section or coupon to query.');
-	}
+    const query = {};
+    if (section) query.section = section;
+    if (typeof coupon !== 'undefined') query.coupon = coupon === 'true';
 
-	let results = itemList;
-
-	if (section) {
-		results = results.filter(i => i.section === section);
-	}
-
-	if (typeof coupon !== 'undefined') {
-		const wantsCoupon = coupon === 'true';
-		results = results.filter(i => i.coupon === wantsCoupon);
-	}
-
-	res.json(results);
+    const results = await Item.find(query);
+    res.json(results);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Database error: unable to search for product items');
+  }
 });
 
-// POST /list/add – adding new item [updated to support form input]
+// POST /list/add – adding new item 
+// - [updated to support form input]
+// - [updated to support MongoDB]
 //   Required fields: itemName, section
 //   Optional: coupon (default false)
 router.get('/add', (req, res) => {
@@ -77,52 +89,60 @@ router.post(
     body('itemName')
       .trim()
       .notEmpty()
-      .withMessage('Please enter an item name.')
-      .isLength({ max: 50 })
-      .withMessage('Item name must be less than 50 characters.'),
-
+      .withMessage('Please enter an item name.'),
     body('section')
       .trim()
       .notEmpty()
       .withMessage('Section is required.')
       .isIn(['produce', 'deli', 'frozen'])
       .withMessage('Section must be one of: produce, deli, frozen.'),
-
     body('coupon')
       .optional()
       .equals('true')
       .withMessage('Coupon must be true when checked.')
   ],
-  (req, res) => {
+  async (req, res) => {
     const errors = validationResult(req);
-if (!errors.isEmpty()) {
-  return res.status(400).render('errors', {
-    pageTitle: 'Error – Add Item',
-    errorArray: errors.array(),
-    urlPath: '/list/add',
-    githubUrl: GITHUB_URL
-  });
-}
+    if (!errors.isEmpty()) {
+      return res.status(400).render('errors', {
+        pageTitle: 'Error – Add Item',
+        errorArray: errors.array(),
+        urlPath: '/list/add',
+        githubUrl: GITHUB_URL
+      });
+    }
+
     const { itemName, section, coupon } = req.body;
-    const newItem = {
-      id: itemList.length + 1,
-      itemName,
-      section,
-      coupon: coupon === 'true'
-    };
-    itemList.push(newItem);
-    res.redirect('/list');
+    try {
+      await Item.create({
+        itemName,
+        section,
+        coupon: coupon === 'true'
+      });
+      res.redirect('/list');
+    } catch (err) {
+      console.error(err);
+      res.status(500).send('Database error: unable to add your item');
+    }
   }
 );
 
 // POST /list/delete – deleting items
-router.get('/delete', (req, res) => {
-  res.render('deleteItem', {
-    pageTitle: 'Delete Item',
-    itemList,
-    errors: [],
-    githubUrl: GITHUB_URL
-  });
+// - [updated to support MongoDB]
+router.get('/delete', async (req, res) => {
+  try {
+    const items = await Item.find({});
+    const itemList = items.map(i => ({ id: i._id.toString(), itemName: i.itemName }));
+    res.render('deleteItem', {
+      pageTitle: 'Delete Item',
+      itemList,
+      errors: [],
+      githubUrl: GITHUB_URL
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Database error: unable to retrieve list items');
+  }
 });
 
 router.post(
@@ -132,53 +152,52 @@ router.post(
     body('itemId')
       .notEmpty()
       .withMessage('Please select an item to delete.')
-      .isInt({ min: 1 })
-      .withMessage('No Item ID was found.')
   ],
-  (req, res) => {
+  async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).render('errors', {
-    pageTitle: 'Error – Add Item',
-    errorArray: errors.array(),
-    urlPath: '/list/delete',
-    githubUrl: GITHUB_URL
-      });
-    }
-
-    const idToRemove = parseInt(req.body.itemId, 10);
-    const index = itemList.findIndex(i => i.id === idToRemove);
-    if (index === -1) {
-      // should not happen because of validation, but just in case?
-      return res.status(404).render('errors', {
-        errorArray: [{ msg: 'Item not found.' }],
+        pageTitle: 'Error – Delete Item',
+        errorArray: errors.array(),
         urlPath: '/list/delete',
         githubUrl: GITHUB_URL
       });
     }
 
-    // remove the item from the in‑memory array
-    itemList.splice(index, 1);
-	// send user to the list page for their review
-    res.redirect('/list');
+    const { itemId } = req.body;
+    try {
+      await Item.findByIdAndDelete(itemId);
+      res.redirect('/list');
+    } catch (err) {
+      console.error(err);
+      res.status(500).send('Database error: unable to delete this product');
+    }
   }
 );
 
 // GET /list/:id – return single item or 404
-router.get('/:id', (req, res) => {
-	const id = parseInt(req.params.id, 10);
-	const item = itemList.find(i => i.id === id);
-
-	if (!item) {
-		// error message
-    // (this feels so ugly now, but my brain is too fried to update it to match and we don't really use it with the nav now)
-		return res.status(404).send('We were unable to find the item you are looking for. Please try a different item.');
-	}
-	  res.render('item', {
-    pageTitle: `Item #${item.id}`,
-    item,
-    githubUrl: GITHUB_URL
-  });
+// - [updated to support MongoDB]
+router.get('/:id', async (req, res) => {
+  try {
+    const item = await Item.findById(req.params.id);
+    if (!item) {
+      return res.status(404).send('We were unable to find the item you are looking for. Please try a different item.');
+    }
+    const out = {
+      id: item._id.toString(),
+      itemName: item.itemName,
+      section: item.section,
+      coupon: item.coupon
+    };
+    res.render('item', {
+      pageTitle: `Item #${out.id}`,
+      item: out,
+      githubUrl: GITHUB_URL
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Database error: unable to retrieve the item');
+  }
 });
 
 module.exports = router;

@@ -11,10 +11,12 @@
 - sanitize-html for input sanitzation
 - Clear separation of data/, routs/, middleware/, views/, public/
 - Form input for data creating and deleting
+- Updated to support MongoDB
 
 # Dependancies:
 - [ ] Node.js (use npm init, then npm node.js)
 - [ ] Express.js (use npm install express)
+- [ ] MongoDB (npm install mongodb)
 
 # Instructions:
 - Run the server.js (using command: node server.js)
@@ -23,6 +25,18 @@
 - View an inventory list of shopping data
 - Search for items based on categories
 - Add new inventory items with POST command (see notes on testing)
+
+# MongoDB Support Added
+
+- Data storage moved from the in-memory array to MongoDB (Atlas) using Mongoose.
+
+## Schema (Mongoose)
+- Model: `Item`
+- Fields:
+  - `itemName` — String, required
+  - `section`  — String, required; enum: `produce`, `deli`, `frozen`
+  - `coupon`   — Boolean, default: `false`
+- The schema intentionally does not include a numeric `id` field. MongoDB documents use `_id` (ObjectId). Route handlers map `_id` → `id` (string) so the existing EJS views continue to work unchanged.
 
 # Test
 ## Functional
@@ -40,7 +54,7 @@
 - GET  /randompath               → 404 (handled by central error handler)
 
 
-# Notes on testing POST
+### Notes on testing POST
 - The assignment’s sample POST request uses the property name listItem. The actual API expects itemName. The POST works only when the JSON payload contains itemName. Example of wokring fetch POST below:
 
 fetch('http://localhost:3000/list', {
@@ -80,7 +94,7 @@ fetch('http://localhost:3000/list', {
    - Coupon boolean optional
    - Errors view if data submission is invalid
 
-   **Add item** – `http://localhost:3000/list/delete`
+   **Delete item** – `http://localhost:3000/list/delete`
    - Form to delete items
    - Radio list of all existing items
    - Can only select one item for deletion at a time
