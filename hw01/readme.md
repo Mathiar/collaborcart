@@ -38,6 +38,34 @@
   - `coupon`   — Boolean, default: `false`
 - The schema intentionally does not include a numeric `id` field. MongoDB documents use `_id` (ObjectId). Route handlers map `_id` → `id` (string) so the existing EJS views continue to work unchanged.
 
+## API Endpoints
+
+### Base URL
+`http://localhost:3000/api/list`
+
+### Routes
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/list` | Returns all list items as JSON |
+| GET | `/api/list/:itemId` | Returns a single item by ID |
+| POST | `/api/list` | Creates a new list item |
+| PUT | `/api/list/:itemId` | Updates an existing item |
+| DELETE | `/api/list/:itemId` | Deletes an item |
+
+### Testing the API
+
+Use Thunder Client  or any REST client to test: 
+
+1. **GET all items**:  `GET http://localhost:3000/api/list`
+2. **GET filtered items**: `GET http://localhost:3000/api/list?section=frozen`
+3. **GET single item**: `GET http://localhost:3000/api/list/: itemId`
+4. **POST new item**: `POST http://localhost:3000/api/list`
+   - Body (JSON): `{"itemName": "milk", "section": "deli", "coupon": false}`
+5. **PUT update item**: `PUT http://localhost:3000/api/list/:itemId`
+   - Body (JSON): `{"itemName": "skim milk", "section": "deli", "coupon": true}`
+6. **DELETE item**: `DELETE http://localhost:3000/api/list/:itemId`
+
 # Test
 ## Functional
 - GET  /home                     → returns template view of web app name & description

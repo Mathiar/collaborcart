@@ -38,7 +38,9 @@ const Items = require('./models/items');
 
 // load the router /list endpoints
 const listRouter = require('./routes/lists');
+const apiListRouter = require('./routes/apiList');
 app.use('/list', listRouter);
+app.use('/api/list', apiListRouter);
 
 // JSON for POST /list route + urlencoding
 app.use(express.json());
